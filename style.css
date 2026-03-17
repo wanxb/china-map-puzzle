@@ -61,8 +61,6 @@ html, body {
   outline-offset: 2px;
 }
 
-/* progress UI removed */
-
 /* ===================== board wrapper ===================== */
 .board-wrap {
   flex: 1;
@@ -115,14 +113,6 @@ html, body {
   filter: drop-shadow(0 0 3px rgba(110, 210, 255, 0.95)) drop-shadow(0 0 8px rgba(80, 184, 255, 0.8));
 }
 
-.target-label {
-  fill: rgba(90, 108, 148, 0.65);
-  font-size: 10px;
-  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-  pointer-events: none;
-  user-select: none;
-}
-
 #labelLayer {
   pointer-events: auto;
 }
@@ -132,7 +122,6 @@ html, body {
   cursor: grab;
   will-change: transform;
   touch-action: none;
-  /* NO transition here — any transition on transform causes lag during drag */
 }
 
 .piece-shadow {
@@ -157,13 +146,11 @@ html, body {
 
 .piece.dragging {
   cursor: grabbing;
-  /* keep effect light to prioritize drag fps */
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
 }
 
 .piece.locked {
   cursor: default;
-  /* Intentionally NO fill override — each province keeps its hashColor */
 }
 
 .piece-label {
@@ -210,17 +197,6 @@ html, body {
   cursor: grabbing;
 }
 
-/* Keep overlay removed per requirement */
-/* overlay and share UI removed per request */
-
-/* ===================== utility ===================== */
-.hidden { display: none !important; }
-
-@keyframes pop-in {
-  from { transform: scale(0.88); opacity: 0; }
-  to   { transform: scale(1);    opacity: 1; }
-}
-
 /* ===================== responsive ===================== */
 @media (max-width: 520px) {
   .app { padding: 4px; gap: 3px; }
@@ -234,7 +210,4 @@ html, body {
     width: 20px;
     height: 20px;
   }
-  .success-card { padding: 1.4rem 1rem 1.2rem; }
-  .overlay-actions { flex-direction: column; }
-  .overlay-actions button { width: 100%; }
 }

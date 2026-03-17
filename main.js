@@ -5,7 +5,6 @@ const targetLayer = document.getElementById("targetLayer");
 const pieceLayer = document.getElementById("pieceLayer");
 const labelLayer = document.getElementById("labelLayer");
 const dockFrame = document.getElementById("dockFrame");
-/* UI cleanup: overlay and share elements removed */
 
 const MAP_AREA = { x: 80, y: 24, width: 840, height: 460 };
 
@@ -118,8 +117,6 @@ let state = {
   pieces: [],
   placedCount: 0,
   totalCount: 0,
-  startedAt: 0,
-  finishedAt: 0,
   dragging: null,
   snapHintEl: null,
   labelDragBound: false,
@@ -405,8 +402,6 @@ function assignProvinceColors(features) {
   return colorByCode;
 }
 
-/* Progress UI removed: no progress bar or overlay */
-
 function toSvgPt(ctmInv, clientX, clientY) {
   return {
     x: ctmInv.a * clientX + ctmInv.c * clientY + ctmInv.e,
@@ -506,7 +501,6 @@ function lockPiece(piece) {
   state.placedCount += 1;
 
   if (state.placedCount === state.totalCount) {
-    state.finishedAt = Date.now();
     celebrate();
   }
 }
@@ -800,8 +794,6 @@ function syncGameStateWithPieces(pieces) {
   state.pieces = pieces;
   state.totalCount = pieces.length;
   state.placedCount = 0;
-  state.startedAt = Date.now();
-  state.finishedAt = 0;
   state.dragging = null;
   clearSnapHint();
 }
@@ -1095,7 +1087,6 @@ function scatterAroundMap(pieces) {
 }
 
 async function resetGame() {
-  // 清空阶段不再弹窗，直接重置地图
   clearNode(targetLayer);
   clearNode(pieceLayer);
 
@@ -1106,10 +1097,6 @@ async function resetGame() {
 async function bootstrapApp() {
   await resetGame();
 }
-
-/* 再来一次按钮已移除 */
-
-/* 分享/海报功能已移除 */
 
 bootstrapApp().catch((err) => {
   console.error(err);
