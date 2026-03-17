@@ -2,6 +2,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 const board = document.getElementById("board");
 const targetLayer = document.getElementById("targetLayer");
+const geoLabelLayer = document.getElementById("geoLabelLayer");
 const pieceLayer = document.getElementById("pieceLayer");
 const labelLayer = document.getElementById("labelLayer");
 const dockFrame = document.getElementById("dockFrame");
@@ -111,6 +112,32 @@ const TINY_LABEL_OFFSETS = {
   710000: { x: 18, y: 16 },
   810000: { x: 20, y: -12 },
   820000: { x: 20, y: 16 },
+};
+
+const GEO_CONTEXT_LABELS = [
+  { name: "俄罗斯", type: "country", lon: 129.2, lat: 52.8 },
+  { name: "蒙古", type: "country", lon: 104.0, lat: 46.9 },
+  { name: "朝鲜", type: "country", lon: 127.2, lat: 40.7 },
+  { name: "日本", type: "country", lon: 137.4, lat: 37.0 },
+  { name: "越南", type: "country", lon: 107.6, lat: 16.7 },
+  { name: "老挝", type: "country", lon: 102.5, lat: 19.3 },
+  { name: "缅甸", type: "country", lon: 97.3, lat: 20.4 },
+  { name: "印度", type: "country", lon: 81.0, lat: 24.0 },
+  { name: "尼泊尔", type: "country", lon: 84.0, lat: 28.0 },
+  { name: "不丹", type: "country", lon: 90.5, lat: 27.6 },
+  { name: "巴基斯坦", type: "country", lon: 70.4, lat: 30.4 },
+  { name: "渤海", type: "sea", lon: 120.6, lat: 39.5 },
+  { name: "黄海", type: "sea", lon: 124.1, lat: 34.7 },
+  { name: "东海", type: "sea", lon: 126.0, lat: 28.6 },
+  { name: "台湾海峡", type: "sea", lon: 119.4, lat: 24.8 },
+  { name: "南海", type: "sea", lon: 116.0, lat: 16.2 },
+  { name: "北部湾", type: "bay", lon: 108.2, lat: 20.7 },
+  { name: "孟加拉湾", type: "bay", lon: 90.9, lat: 15.1 },
+];
+
+const GEO_CONTEXT_LABEL_OVERRIDES = {
+  "渤海": { angle: -18, searchAngle: -20 },
+  "台湾海峡": { angle: -22, searchAngle: 0 },
 };
 
 let state = {
@@ -761,6 +788,144 @@ function buildLinePathData(feature, project) {
   return d.trim();
 }
 
+function renderGeoContextLabels(project, targetPaths = []) {
+  if (!geoLabelLayer) return;
+  clearNode(geoLabelLayer);
+
+  const vb = board.viewBox?.baseVal;
+  const maxBoardX = vb && Number.isFinite(vb.width) ? vb.width : 1000;
+  const maxBoardY = vb && Number.isFinite(vb.height) ? vb.height : 700;
+  const minX = 10;
+  const minY = 12;
+  const maxX = maxBoardX - 10;
+  const maxY = maxBoardY - 12;
+
+  const dockLeft = MAP_AREA.x;
+  const dockRight = MAP_AREA.x + MAP_AREA.width;
+  const dockTop = MAP_AREA.y + MAP_AREA.height + 8;
+  const dockSafetyPad = 10;
+
+  const occupied = [];
+  const svgPoint = board.createSVGPoint ? board.createSVGPoint() : null;
+
+  const getLabelBox = (x, y, name, angleDeg = 0) => {
+    const baseW = Math.max(34, String(name).length * 12 + 6);
+    const baseH = 14;
+    const rad = (Math.abs(angleDeg) * Math.PI) / 180;
+    const w = Math.abs(baseW * Math.cos(rad)) + Math.abs(baseH * Math.sin(rad));
+    const h = Math.abs(baseW * Math.sin(rad)) + Math.abs(baseH * Math.cos(rad));
+    return {
+      left: x - w / 2,
+      right: x + w / 2,
+      top: y - h / 2,
+      bottom: y + h / 2,
+    };
+  };
+
+  const inDockArea = (box) => {
+    const left = dockLeft - dockSafetyPad;
+    const right = dockRight + dockSafetyPad;
+    const top = dockTop - dockSafetyPad;
+    return !(box.right < left || box.left > right || box.bottom < top);
+  };
+
+  const inProvinceFill = (box) => {
+    if (!svgPoint) return false;
+    const samplePoints = [];
+    const cols = 5;
+    const rows = 4;
+    for (let c = 0; c < cols; c += 1) {
+      const x = box.left + ((box.right - box.left) * c) / (cols - 1);
+      for (let r = 0; r < rows; r += 1) {
+        const y = box.top + ((box.bottom - box.top) * r) / (rows - 1);
+        samplePoints.push({ x, y });
+      }
+    }
+
+    for (let i = 0; i < targetPaths.length; i += 1) {
+      const path = targetPaths[i];
+      if (typeof path?.isPointInFill !== "function") continue;
+      for (let j = 0; j < samplePoints.length; j += 1) {
+        svgPoint.x = samplePoints[j].x;
+        svgPoint.y = samplePoints[j].y;
+        if (path.isPointInFill(svgPoint)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  const collidesWithLabels = (candidateBox) => {
+    for (let i = 0; i < occupied.length; i += 1) {
+      const box = occupied[i];
+      if (!(candidateBox.right < box.left || candidateBox.left > box.right || candidateBox.bottom < box.top || candidateBox.top > box.bottom)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const isValidPoint = (x, y, name, angle) => {
+    const box = getLabelBox(x, y, name, angle);
+    if (box.left < minX || box.right > maxX || box.top < minY || box.bottom > maxY) return false;
+    if (inDockArea(box)) return false;
+    if (inProvinceFill(box)) return false;
+    if (collidesWithLabels(box)) return false;
+    return true;
+  };
+
+  const findPlacement = (anchorX, anchorY, name, angle, searchAngle = 0) => {
+    if (isValidPoint(anchorX, anchorY, name, angle)) {
+      return { x: anchorX, y: anchorY };
+    }
+
+    for (let r = 12; r <= 220; r += 12) {
+      for (let deg = 0; deg < 360; deg += 20) {
+        const sweep = searchAngle + deg;
+        const altSweep = searchAngle - deg;
+        const tryAngles = deg === 0 ? [sweep] : [sweep, altSweep];
+        for (let k = 0; k < tryAngles.length; k += 1) {
+          const rad = (tryAngles[k] * Math.PI) / 180;
+          const x = clamp(anchorX + Math.cos(rad) * r, minX, maxX);
+          const y = clamp(anchorY + Math.sin(rad) * r, minY, maxY);
+          if (isValidPoint(x, y, name, angle)) {
+            return { x, y };
+          }
+        }
+      }
+    }
+
+    return {
+      x: clamp(anchorX, minX, maxX),
+      y: clamp(anchorY, minY, maxY),
+    };
+  };
+
+  GEO_CONTEXT_LABELS.forEach((item) => {
+    const override = GEO_CONTEXT_LABEL_OVERRIDES[item.name] || {};
+    const angle = Number(override.angle || 0);
+    const searchAngle = Number(override.searchAngle || 0);
+    const anchor = project(item.lon, item.lat);
+    const pos = findPlacement(anchor.x, anchor.y, item.name, angle, searchAngle);
+
+    occupied.push(getLabelBox(pos.x, pos.y, item.name, angle));
+
+    const text = createSvgEl("text", {
+      class: `geo-context-label geo-context-label--${item.type}`,
+      x: pos.x.toFixed(2),
+      y: pos.y.toFixed(2),
+      "text-anchor": "middle",
+      "dominant-baseline": "middle",
+    });
+    if (angle !== 0) {
+      text.setAttribute("transform", `rotate(${angle} ${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`);
+    }
+    text.textContent = item.name;
+    geoLabelLayer.appendChild(text);
+  });
+}
+
 function syncDockFrameOutline() {
   if (!dockFrame) return;
   const vb = board.viewBox?.baseVal;
@@ -800,6 +965,7 @@ function syncGameStateWithPieces(pieces) {
 
 function createTargetsAndPieces(features, seaDashFeature = null) {
   clearNode(targetLayer);
+  if (geoLabelLayer) clearNode(geoLabelLayer);
   clearNode(pieceLayer);
   if (labelLayer) clearNode(labelLayer);
 
@@ -820,6 +986,7 @@ function createTargetsAndPieces(features, seaDashFeature = null) {
   const defs = getSvgDefs();
   const colorByCode = assignProvinceColors(features);
   const pieces = [];
+  const targetPaths = [];
 
   features.forEach((feature, idx) => {
     const code = Number(feature.properties?.adcode || feature.properties?.code || 0);
@@ -834,6 +1001,7 @@ function createTargetsAndPieces(features, seaDashFeature = null) {
       "data-code": String(code),
     });
     targetLayer.appendChild(targetPath);
+    targetPaths.push(targetPath);
 
     const group = createSvgEl("g", {
       class: "piece",
@@ -921,6 +1089,7 @@ function createTargetsAndPieces(features, seaDashFeature = null) {
 
   // Scatter pieces around the map frame, with space around, not overlapping, not touching the frame
   scatterAroundMap(pieces);
+  renderGeoContextLabels(project, targetPaths);
 
   bindLabelDragOnce();
   syncGameStateWithPieces(pieces);

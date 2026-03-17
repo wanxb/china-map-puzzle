@@ -113,6 +113,27 @@ html, body {
   filter: drop-shadow(0 0 3px rgba(110, 210, 255, 0.95)) drop-shadow(0 0 8px rgba(80, 184, 255, 0.8));
 }
 
+.geo-label-layer {
+  pointer-events: none;
+}
+
+.geo-context-label {
+  fill: rgba(188, 203, 236, 0.18);
+  font-size: 10px;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.geo-context-label--country {
+  fill: rgba(186, 201, 232, 0.2);
+}
+
+.geo-context-label--sea,
+.geo-context-label--bay {
+  fill: rgba(164, 196, 244, 0.16);
+}
+
 #labelLayer {
   pointer-events: auto;
 }
@@ -209,5 +230,9 @@ html, body {
   .github-link svg {
     width: 20px;
     height: 20px;
+  }
+  .geo-context-label {
+    font-size: 8px;
+    letter-spacing: 0.2px;
   }
 }
