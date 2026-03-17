@@ -1,0 +1,49 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>中国地图拼图</title>
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <a
+      class="github-link"
+      href="https://github.com/wanxb/china-map-puzzle"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="查看 GitHub 仓库"
+      title="GitHub 仓库"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12C0.5 17.08 3.79 21.39 8.35 22.91C8.93 23.01 9.15 22.66 9.15 22.36C9.15 22.09 9.14 21.2 9.14 20.26C6.14 20.82 5.36 19.53 5.12 18.99C4.99 18.71 4.4 17.86 3.89 17.58C3.47 17.35 2.87 16.78 3.88 16.77C4.83 16.75 5.51 17.64 5.74 17.97C6.82 19.79 8.54 19.28 9.27 18.97C9.38 18.2 9.69 17.68 10.03 17.38C7.37 17.08 4.59 16.06 4.59 11.5C4.59 10.2 5.05 9.13 5.81 8.29C5.69 7.99 5.28 6.75 5.93 5.08C5.93 5.08 6.95 4.76 9.13 6.23C10.1 5.96 11.14 5.83 12.18 5.83C13.22 5.83 14.26 5.96 15.23 6.23C17.41 4.74 18.43 5.08 18.43 5.08C19.08 6.75 18.67 7.99 18.55 8.29C19.31 9.13 19.77 10.19 19.77 11.5C19.77 16.07 16.98 17.08 14.32 17.38C14.75 17.75 15.12 18.46 15.12 19.58C15.12 21.17 15.11 22.45 15.11 22.84C15.11 23.14 15.33 23.5 15.91 23.39C20.44 21.86 23.7 17.07 23.7 12C23.7 5.65 18.55 0.5 12 0.5Z"/>
+      </svg>
+    </a>
+  <!-- 进度条已移除 -->
+    <div class="board-wrap">
+      <svg id="board" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="中国地图拼图">
+        <defs>
+          <!-- 背景简化：统一为透明，统一背景由外部层控制 -->
+        </defs>
+        <rect width="1000" height="700" fill="none" />
+        <rect x="0" y="516" width="1000" height="184" class="dock-bg" fill="none" />
+        <rect id="dockFrame" x="80" y="508" width="840" height="192" class="dock-frame-outline" />
+        <g id="targetLayer"></g>
+        <g id="pieceLayer"></g>
+        <g id="labelLayer"></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 完成提示已移除，完成后将展示彩带庆祝，用户刷新页面重新开始 -->
+
+  <!-- 分享/海报功能已移除 -->
+
+  <script src="data/china-data.js"></script>
+  <script src="https://unpkg.com/emoji-blast/dist/global.js"></script>
+  <script src="main.js"></script>
+  <!-- confetti layer will be injected by JS -->
+</body>
+</html>
