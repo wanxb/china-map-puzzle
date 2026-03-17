@@ -1,0 +1,25 @@
+{
+  "name": "china-map-puzzle",
+  "version": "1.0.0",
+  "description": "中国地图拼图游戏",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "npx http-server -p 8080",
+    "preview": "npx http-server -p 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wanxb/china-map-puzzle.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/wanxb/china-map-puzzle/issues"
+  },
+  "homepage": "https://github.com/wanxb/china-map-puzzle#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.0.0"
+  }
+}
