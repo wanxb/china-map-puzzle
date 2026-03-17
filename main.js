@@ -528,6 +528,7 @@ function lockPiece(piece) {
   state.placedCount += 1;
 
   if (state.placedCount === state.totalCount) {
+    if (dockFrame) dockFrame.classList.add("dock-frame--hidden");
     celebrate();
   }
 }
@@ -1256,6 +1257,7 @@ function scatterAroundMap(pieces) {
 }
 
 async function resetGame() {
+  if (dockFrame) dockFrame.classList.remove("dock-frame--hidden");
   clearNode(targetLayer);
   clearNode(pieceLayer);
 

@@ -91,6 +91,11 @@ html, body {
   stroke-width: 1;
   stroke-dasharray: 5 5;
   pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.dock-frame-outline.dock-frame--hidden {
+  opacity: 0;
 }
 
 .sea-dash-line {
