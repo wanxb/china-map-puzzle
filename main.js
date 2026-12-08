@@ -1156,7 +1156,8 @@ function launchEmojiBlastCelebrate() {
       emojis: blastEmojis,
       uniqueness: blastEmojis.length,
       physics: {
-        gravity: 0.34,
+        // emoji-blast 0.12 uses the default downward angle when only acceleration is set.
+        gravity: { acceleration: 0.34 },
         opacityDelay: 240,
         preserveOutOfBounds: false,
         fontSize: { min: 18, max: 32 },
