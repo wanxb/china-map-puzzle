@@ -18,8 +18,5 @@
   "bugs": {
     "url": "https://github.com/wanxb/china-map-puzzle/issues"
   },
-  "homepage": "https://github.com/wanxb/china-map-puzzle#readme",
-  "dependencies": {
-    "@vercel/speed-insights": "^2.0.0"
-  }
+  "homepage": "https://github.com/wanxb/china-map-puzzle#readme"
 }
