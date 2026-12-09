@@ -18,3 +18,7 @@ yarn-error.log*
 *.swo
 *~
 .DS_Store
+
+# WeChat DevTools generates these files with the local account and device settings.
+/wechat-game/project.config.json
+/wechat-game/project.private.config.json
