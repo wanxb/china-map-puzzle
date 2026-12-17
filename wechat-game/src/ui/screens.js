@@ -12,20 +12,25 @@ const headerButton = { faceHeight: 30, radius: 10, size: 13 };
 // Screens present a snapshot and register controls with the game controller.
 module.exports = function createScreens(ctx, control, mountPiece, actions) {
   function drawHeader({layout, scene, level}) {
-    const { left, top, menuLimit } = layout;
+    const { left, top, headerRight, headerButtonHeight } = layout;
+    const back = { x: left, y: top, w: 83, h: headerButtonHeight };
     if (scene === "play") {
-      control({ x: left, y: top, w: 83, h: 44 }, level === national ? "‹ 地图册" : "‹ 关卡", () => actions.show(level === national ? "home" : "chapters"), headerButton);
+      control(back, level === national ? "‹ 地图册" : "‹ 关卡", () => actions.show(level === national ? "home" : "chapters"), headerButton);
     } else if (scene !== "home") {
       const fromReset = scene === "reset";
-      control({ x: left, y: top, w: 83, h: 44 }, fromReset ? "‹ 设置" : "‹ 地图册", () => actions.show(fromReset ? "settings" : "home"), headerButton);
+      control(back, fromReset ? "‹ 设置" : "‹ 地图册", () => actions.show(fromReset ? "settings" : "home"), headerButton);
     }
     const headingX = left + (scene === "home" ? 0 : 96);
+    const titleX = headingX + 37;
+    const settingsWidth = 48;
+    const settingsX = headerRight - settingsWidth;
+    const showSettings = scene !== "settings" && scene !== "reset";
     ui.rounded(ctx, { x: headingX, y: top + 9, w: 28, h: 27 }, 9, "#87c4a6");
     ui.star(ctx, headingX + 14, top + 22.5, 9, "#25584b");
-    ui.text(ctx, gameTitle, headingX + 37, top + 23, 15, { weight: 800 });
-    // Leave the space reserved by the native capsule available for WeChat menu actions.
-    if (scene !== "settings" && scene !== "reset" && menuLimit - headingX > 238) {
-      control({ x: menuLimit - 48, y: top, w: 48, h: 44 }, "设置", () => actions.show("settings"), headerButton);
+    // Bound the wordmark so fallback fonts also leave a gap before the settings hit box.
+    ui.text(ctx, gameTitle, titleX, top + 23, 15, { weight: 800, max: (showSettings ? settingsX - 8 : headerRight) - titleX });
+    if (showSettings) {
+      control({ x: settingsX, y: top, w: settingsWidth, h: headerButtonHeight }, "设置", () => actions.show("settings"), headerButton);
     }
   }
 

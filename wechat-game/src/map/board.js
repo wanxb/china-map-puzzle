@@ -1,5 +1,5 @@
-const { atlas, regions, paint, regionBounds, placeMap, screenPoint } = require("./geometry");
-const { theme, rounded, text, star, dotPaper } = require("../ui/canvas");
+const { atlas, regions, paint, regionBounds, placeMap } = require("./geometry");
+const { theme, rounded, text, dotPaper } = require("../ui/canvas");
 
 // Render the overview, regional crop and hints from the same projected map geometry.
 function drawIcon(ctx, codes, box) {
@@ -98,20 +98,9 @@ function glow(ctx, { area, transform }, piece, hovered) {
   ctx.clip();
   ctx.translate(transform.x, transform.y);
   ctx.scale(transform.scale, transform.scale);
-  paint(ctx, piece, hovered ? "#ffe395" : "#fff0b3", "#ac7631", 2.2 / transform.scale);
+  // Keep the board's fill so the hint still reads as an empty puzzle slot.
+  paint(ctx, piece, null, "#ac7631", (hovered ? 2.6 : 2.2) / transform.scale);
   ctx.restore();
 }
 
-function sparkles(ctx, transform, piece, elapsed) {
-  const progress = elapsed / 540;
-  if (progress < 0 || progress >= 1) return;
-  const [x, y] = screenPoint(transform, piece.anchor);
-  ctx.save();
-  ctx.globalAlpha = (1 - progress) * Math.min(1, progress * 13);
-  for (const [dx, dy, size] of [[-35, -16, 6], [-14, -37, 8], [13, -26, 7], [29, -13, 5]]) {
-    star(ctx, x + dx * progress, y + dy * progress, size * (0.9 + progress), "#efaa45");
-  }
-  ctx.restore();
-}
-
-module.exports = { drawIcon, resolveBoard, glow, sparkles };
+module.exports = { drawIcon, resolveBoard, glow };

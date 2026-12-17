@@ -11,11 +11,19 @@ const app = createGame({
   createLayer: () => wx.createCanvas(),
   getWindow: () => {
     const window = wx.getWindowInfo();
-    let menu = null;
-    if (typeof wx.getMenuButtonBoundingClientRect === "function") {
-      menu = wx.getMenuButtonBoundingClientRect();
+    let platform;
+    try {
+      platform = wx.getDeviceInfo?.()?.platform;
+    } catch (error) {
+      // Window and capsule geometry still suffice when device details are unavailable.
     }
-    return { ...window, menu };
+    let menu = null;
+    try {
+      menu = wx.getMenuButtonBoundingClientRect?.() ?? null;
+    } catch (error) {
+      // Optional native controls must not prevent the game from opening or resizing.
+    }
+    return { ...window, menu, platform };
   },
   requestFrame,
   readSave: () => wx.getStorageSync("china-atlas-preview-v1"),

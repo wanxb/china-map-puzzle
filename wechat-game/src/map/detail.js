@@ -38,7 +38,8 @@ function drawZoom(ctx, piece, { box, area, transform }, hint) {
     if (x1 > right || x2 < left || y1 > bottom || y2 < top) continue;
     paint(ctx, nearby, "#c2dbc7", "#6f9a8d", 1 / scale);
   }
-  paint(ctx, piece, hint ? "#ffe398" : "#fff9e6", "#a2743a", 2 / scale);
+  // Match the main board: a hint strengthens the edge while the slot stays white.
+  paint(ctx, piece, "#fff9e6", "#a2743a", (hint ? 2.6 : 2) / scale);
   ctx.restore();
 }
 

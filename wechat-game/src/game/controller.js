@@ -1,6 +1,6 @@
 const { chapters, national, pagesFor } = require("./levels");
 const { regions, contains, screenPoint, insideBox } = require("../map/geometry");
-const { drawIcon, glow, resolveBoard, sparkles } = require("../map/board");
+const { drawIcon, glow, resolveBoard } = require("../map/board");
 const { detailView, drawZoom } = require("../map/detail");
 const ui = require("../ui/canvas");
 const createScreens = require("../ui/screens");
@@ -97,7 +97,7 @@ module.exports = function createGame(platform) {
     requestDraw();
   }
 
-  // Reuse the static map layer during a drag or particle effect to avoid tracing it every frame.
+  // Reuse the static map layer during a drag or placement flash to avoid tracing it every frame.
   function requestDraw() {
     if (queued || !active) return;
     queued = true;
@@ -193,17 +193,19 @@ module.exports = function createGame(platform) {
       const piece = regions.get(selected);
       const dragging = pointer && pointer.moving;
       const detail = detailView(mapView, piece);
+      // The highlighted outline identifies the target without adding a symbol to the map.
       if (hint || (dragging && matches(pointer.x, pointer.y))) glow(ctx, mapView, piece, Boolean(dragging));
       if (detail) drawZoom(ctx, piece, detail, hint);
-      if (hint && !detail) {
-        const [x, y] = screenPoint(mapView.transform, piece.anchor);
-        ui.star(ctx, x, y, 9, "#b98028");
-      }
       if (dragging) drawIcon(ctx, [selected], { x: pointer.x - 36, y: pointer.y - 36, w: 72, h: 72 });
     }
     if (effect && elapsed < celebrationMs + settleTime) {
-      // Keep particles at the original placement point when the result returns to the full map.
-      if (!settleTime || settling) sparkles(ctx, mapView.transform, effect.piece, elapsed);
+      // Fade the piece outline on the board where it landed, before a regional result changes scale.
+      if (!settleTime || settling) {
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.max(0, elapsed) / celebrationMs;
+        glow(ctx, mapView, effect.piece, true);
+        ctx.restore();
+      }
       requestDraw();
     }
   }
@@ -274,7 +276,7 @@ module.exports = function createGame(platform) {
     const my = (y - transform.y) / transform.scale;
     if (contains(piece, mx, my)) return true;
     const [anchorX, anchorY] = screenPoint(transform, piece.anchor);
-    // The target is always the selected area. Forgiveness is limited to its marked anchor.
+    // Limit the extra touch tolerance to the selected piece's anchor in hint and zoom views.
     return (hint || local) && Math.hypot(x - anchorX, y - anchorY) <= (local ? 15 : 21);
   }
 

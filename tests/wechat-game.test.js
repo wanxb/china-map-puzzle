@@ -297,6 +297,44 @@ test("old saves, invalid fields and inaccessible storage keep gameplay available
   assert.ok(game.recorded.labels.includes("1 / 3"));
 });
 
+test("desktop settings align with the chapter grid across window sizes", () => {
+  // The Windows fixture uses the screenshot's canvas size and a capsule in the title bar above it.
+  const windows = { ...device(1029, 578, 1, undefined, { left: 924, right: 1022, top: 7, bottom: 37 }), platform: "windows", screenTop: 44 };
+  const mac = { ...device(736, 414, 2, undefined, { left: 616, right: 720, top: 6, bottom: 36 }), platform: "mac" };
+  const game = harness(windows);
+  game.click("开始闯关");
+  for (const info of [windows, mac]) {
+    game.resize(info);
+    game.step();
+    checkControls(game, info);
+    const settings = game.button("设置").box;
+    assert.equal(settings.x + settings.w, game.button("", 3).box.x + game.button("", 3).box.w);
+  }
+  game.click("设置");
+  assert.ok(game.button("音效 开"));
+});
+
+test("mobile settings clear the capsule and stay clickable on compact landscape screens", () => {
+  // The capsule uses screen coordinates, while this window starts below the screen's top edge.
+  const tablet = { ...device(1024, 768, 2, undefined, { left: 929, right: 1014, top: 66, bottom: 96 }), platform: "ios", screenTop: 60 };
+  const compact = { ...device(420, 265, 3, { left: 24, right: 414, top: 0, bottom: 254 },
+    { left: 272, right: 404, top: 8, bottom: 42 }), platform: "android" };
+  const game = harness(tablet);
+  game.click("开始闯关");
+  const wideButton = game.button("设置").box;
+  assert.equal(wideButton.x + wideButton.w, tablet.menu.left - 8);
+
+  // A compact window can lack room for the back button, title and settings next to the capsule.
+  game.resize(compact);
+  game.step();
+  checkControls(game, compact);
+  const compactButton = game.button("设置").box;
+  assert.ok(game.point([compactButton.x, compactButton.y])[1] >= compact.menu.bottom + 8);
+  game.click("", 0);
+  game.click("设置");
+  assert.ok(game.button("音效 开"));
+});
+
 test("settings reset clears all modes only after a successful save and keeps preferences", () => {
   const info = devices["极小横屏"];
   const snapshot = {
@@ -390,9 +428,12 @@ test("the WeChat entry forwards native touch events and tolerates unsupported fe
   const listeners = {};
   const calls = [];
   let platform;
+  const menu = { left: 700, right: 789, top: 5, bottom: 35 };
   const native = {
     createCanvas: () => ({}),
     getWindowInfo: () => devices["iPhone 14"],
+    getDeviceInfo: () => ({ platform: "ios" }),
+    getMenuButtonBoundingClientRect: () => menu,
     vibrateShort: ({ type }) => { calls.push(["vibrate", type]); throw new Error("Unavailable in simulator"); },
     createInnerAudioContext: () => ({ seek() {}, play() { calls.push(["sound", this.src]); } })
   };
@@ -408,6 +449,10 @@ test("the WeChat entry forwards native touch events and tolerates unsupported fe
   globalThis.wx = native;
   try {
     require(entry);
+    // Runtime metadata is optional, including when an installed API is temporarily unavailable.
+    assert.deepEqual(platform.getWindow(), { ...devices["iPhone 14"], platform: "ios", menu });
+    native.getMenuButtonBoundingClientRect = () => { throw new Error("Capsule unavailable"); };
+    assert.equal(platform.getWindow().menu, null);
     listeners.TouchStart({ changedTouches: [{ identifier: 0, clientX: 12, clientY: 24 }] });
     listeners.TouchMove({ changedTouches: [{ identifier: 0, x: 68, y: 100 }] });
     listeners.TouchEnd({ changedTouches: [], touches: [] });
